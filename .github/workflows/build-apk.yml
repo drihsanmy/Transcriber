@@ -56,10 +56,12 @@ jobs:
           mkdir -p sherpa_extract
           tar -xjf sherpa.tar.bz2 -C sherpa_extract
           find sherpa_extract -name "*.so" -path "*arm64-v8a*" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
-          find sherpa_extract -name "*.kt" -exec cp {} app/src/main/java/com/k2fsa/sherpa/onnx/ \;
-          ls -la sherpa_extract
-          ls -lh app/src/main/jniLibs/arm64-v8a/
           rm -rf sherpa.tar.bz2 sherpa_extract
+
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/k2-fsa/sherpa-onnx.git sherpa_src
+          git -C sherpa_src sparse-checkout set sherpa-onnx/kotlin-api
+          cp sherpa_src/sherpa-onnx/kotlin-api/*.kt app/src/main/java/com/k2fsa/sherpa/onnx/
+          rm -rf sherpa_src
 
       - name: Build Debug APK
         run: |
