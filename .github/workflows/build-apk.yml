@@ -51,13 +51,15 @@ jobs:
           set -e
           mkdir -p app/src/main/jniLibs/arm64-v8a
           mkdir -p app/src/main/java/com/k2fsa/sherpa/onnx
-          SHERPA_VER="v1.10.35"
+          SHERPA_VER="v2.0.4"
           curl -fL "https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VER}/sherpa-onnx-${SHERPA_VER}-android.tar.bz2" -o sherpa.tar.bz2
-          tar -xjf sherpa.tar.bz2
-          find "sherpa-onnx-${SHERPA_VER}-android" -path "*/arm64-v8a/*.so" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
-          find "sherpa-onnx-${SHERPA_VER}-android" -name "*.kt" -exec cp {} app/src/main/java/com/k2fsa/sherpa/onnx/ \;
-          rm -rf sherpa.tar.bz2 "sherpa-onnx-${SHERPA_VER}-android"
+          mkdir -p sherpa_extract
+          tar -xjf sherpa.tar.bz2 -C sherpa_extract
+          find sherpa_extract -name "*.so" -path "*arm64-v8a*" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
+          find sherpa_extract -name "*.kt" -exec cp {} app/src/main/java/com/k2fsa/sherpa/onnx/ \;
+          ls -la sherpa_extract
           ls -lh app/src/main/jniLibs/arm64-v8a/
+          rm -rf sherpa.tar.bz2 sherpa_extract
 
       - name: Build Debug APK
         run: |
