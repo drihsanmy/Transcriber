@@ -66,35 +66,24 @@ jobs:
 
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Download TinyASR ONNX packs (Malay + English)
+      - name: Download Tiny-Malaysian-STT-CTC ONNX packs (Malay + English)
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
           mkdir -p app/src/main/assets/tinyasr/malay
           mkdir -p app/src/main/assets/tinyasr/english
 
+          # 1. Malay / Code-switched CTC pack (Scicom-intl/Tiny-Malaysian-STT-CTC)
           MALAY_DIR="app/src/main/assets/tinyasr/malay"
-          curl -fL --retry 3 \
-            "https://huggingface.co/mesolitica/malaysian-stt-tiny-ctc-onnx/resolve/main/model.int8.onnx" \
-            -o "$MALAY_DIR/model.int8.onnx" || \
-          curl -fL --retry 3 \
-            "https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-Transducer/resolve/main/encoder.int8.onnx" \
-            -o "$MALAY_DIR/model.int8.onnx"
+          CTC_BASE="https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-CTC/resolve/main"
+          curl -fL --retry 3 "$CTC_BASE/model.int8.onnx" -o "$MALAY_DIR/model.int8.onnx"
+          curl -fL --retry 3 "$CTC_BASE/tokens.txt" -o "$MALAY_DIR/tokens.txt"
 
-          curl -fL --retry 3 \
-            "https://huggingface.co/mesolitica/malaysian-stt-tiny-ctc-onnx/resolve/main/tokens.txt" \
-            -o "$MALAY_DIR/tokens.txt" || \
-          curl -fL --retry 3 \
-            "https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-Transducer/resolve/main/tokens.txt" \
-            -o "$MALAY_DIR/tokens.txt"
-
+          # 2. Dedicated English CTC pack (sherpa-onnx-nemo-ctc-en-citrinet-512)
           EN_DIR="app/src/main/assets/tinyasr/english"
-          curl -fL --retry 3 \
-            "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-citrinet-512/resolve/main/model.int8.onnx" \
-            -o "$EN_DIR/model.int8.onnx"
-          curl -fL --retry 3 \
-            "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-citrinet-512/resolve/main/tokens.txt" \
-            -o "$EN_DIR/tokens.txt"
+          EN_BASE="https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-citrinet-512/resolve/main"
+          curl -fL --retry 3 "$EN_BASE/model.int8.onnx" -o "$EN_DIR/model.int8.onnx"
+          curl -fL --retry 3 "$EN_BASE/tokens.txt" -o "$EN_DIR/tokens.txt"
 
           ls -lh "$MALAY_DIR" "$EN_DIR"
 
