@@ -66,25 +66,29 @@ jobs:
 
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Download Tiny-Malaysian-STT-CTC ONNX packs (Malay + English)
+      - name: Download TinyASR ONNX packs (English untouched, Malay verified)
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
           mkdir -p app/src/main/assets/tinyasr/malay
           mkdir -p app/src/main/assets/tinyasr/english
 
-          # 1. Malay / Code-switched CTC pack (Scicom-intl/Tiny-Malaysian-STT-CTC)
-          MALAY_DIR="app/src/main/assets/tinyasr/malay"
-          CTC_BASE="https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-CTC/resolve/main"
-          curl -fL --retry 3 "$CTC_BASE/model.int8.onnx" -o "$MALAY_DIR/model.int8.onnx"
-          curl -fL --retry 3 "$CTC_BASE/tokens.txt" -o "$MALAY_DIR/tokens.txt"
-
-          # 2. Dedicated English CTC pack (sherpa-onnx-nemo-ctc-en-citrinet-512)
+          # 1. Keep English on the known-good CTC checkpoint
           EN_DIR="app/src/main/assets/tinyasr/english"
           EN_BASE="https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-citrinet-512/resolve/main"
           curl -fL --retry 3 "$EN_BASE/model.int8.onnx" -o "$EN_DIR/model.int8.onnx"
           curl -fL --retry 3 "$EN_BASE/tokens.txt" -o "$EN_DIR/tokens.txt"
 
+          # 2. Malay CTC pack — fail explicitly if missing or invalid (no silent encoder fallback)
+          MALAY_DIR="app/src/main/assets/tinyasr/malay"
+          CTC_BASE="https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-CTC/resolve/main"
+          curl -fL --retry 3 "$CTC_BASE/model.int8.onnx" -o "$MALAY_DIR/model.int8.onnx"
+          curl -fL --retry 3 "$CTC_BASE/tokens.txt" -o "$MALAY_DIR/tokens.txt"
+
+          test -s "$EN_DIR/model.int8.onnx"
+          test -s "$EN_DIR/tokens.txt"
+          test -s "$MALAY_DIR/model.int8.onnx"
+          test -s "$MALAY_DIR/tokens.txt"
           ls -lh "$MALAY_DIR" "$EN_DIR"
 
       - name: Initialize Gradle Wrapper
